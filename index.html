@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>加密筆記本</title>
+    <style>
+        body {
+            background-color: #f0e6d2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        #login-screen {
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 300px;
+        }
+        #login-screen input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        #login-screen button {
+            width: 100%;
+            padding: 10px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .error { color: red; font-size: 14px; margin-top: 10px; }
+
+        #notebook-screen {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            background-color: #fff;
+            padding: 40px 40px 40px 80px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+            background-image: repeating-linear-gradient(#fff, #fff 31px, #ccc 31px, #ccc 32px);
+            line-height: 32px;
+            position: relative;
+        }
+        #notebook-screen::before {
+            content: '';
+            position: absolute;
+            left: 50px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #ffcccc;
+        }
+        h1 { margin: 0 0 20px 0; color: #444; outline: none; }
+        .note-editable {
+            font-size: 18px;
+            color: #333;
+            min-height: 350px;
+            outline: none;
+            white-space: pre-wrap;
+        }
+        .toolbar {
+            margin-top: 20px;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .save-btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <h2>請登入筆記本</h2>
+        <input type="text" id="username" placeholder="帳號" />
+        <input type="password" id="password" placeholder="密碼" />
+        <button onclick="login()">登入</button>
+        <div id="error-msg" class="error"></div>
+    </div>
+
+    <div id="notebook-screen">
+        <h1 contenteditable="true" id="note-title">我的私人筆記</h1>
+        <div class="note-editable" contenteditable="true" id="note-content">請在這裡輸入內容...</div>
+        <div class="toolbar">
+            <button class="save-btn" onclick="saveNote()">儲存筆記</button>
+            <span id="save-status"></span>
+        </div>
+    </div>
+
+    <script>
+        function login() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            if (user === 'admin' && pass === '2468') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('notebook-screen').style.display = 'block';
+                loadNote(); 
+            } else {
+                document.getElementById('error-msg').innerText = '帳號或密碼錯誤！';
+            }
+        }
+
+        function saveNote() {
+            const title = document.getElementById('note-title').innerText;
+            const content = document.getElementById('note-content').innerText;
+            localStorage.setItem('notebook_title', title);
+            localStorage.setItem('notebook_content', content);
+            
+            const status = document.getElementById('save-status');
+            status.innerText = '已儲存！';
+            setTimeout(() => { status.innerText = ''; }, 2000);
+        }
+
+        function loadNote() {
+            const savedTitle = localStorage.getItem('notebook_title');
+            const savedContent = localStorage.getItem('notebook_content');
+            if (savedTitle) document.getElementById('note-title').innerText = savedTitle;
+            if (savedContent) document.getElementById('note-content').innerText = savedContent;
+        }
+    </script>
+</body>
+</html>
